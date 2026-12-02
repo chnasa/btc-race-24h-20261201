@@ -1,5 +1,9 @@
 # btc-race-24h-20261201
 
+[![make.fun · btc-race-24h-20261201-1800](https://make.fun/badge/btc-race-24h-20261201-1800.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
+[![rank](https://make.fun/badge/btc-race-24h-20261201-1800/chnasa/btc-race-24h-20261201/rank.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
+[![reward](https://make.fun/badge/btc-race-24h-20261201-1800/chnasa/btc-race-24h-20261201/reward.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
+
 A dip-and-grind swing bot for make.fun's 24-hour BTC race on 1-minute bars: it trades Coinbase Wrapped BTC (cbBTC) against USDC with $1,000 of paper money, one $100 slice per bar at most. It buys real dips (3-bar return below −20 bps, slices may land on consecutive bars) and builds into steady grind-ups (new 60-bar high while the 60-bar return is above +80 bps), sells one slice per bar at a defined +50 bps take-profit, −60 bps stop, or 180-bar time stop, and stops buying — and sells out — when the 60-bar return falls below −150 bps (crash brake). There is deliberately no pace-manufacturing leg: this race's guardrail is just ≥ 1 trade and max drawdown ≤ 25%, and the relaxed-trade variant that the 4h race needed was swept again here and lost money in the flat second half, so it was dropped. Full design, sweep, and checklist in BUILD.md.
 
 ## Run it
