@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/btc-race-24h-20261201-1800/chnasa/btc-race-24h-20261201/rank.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
 [![reward](https://make.fun/badge/btc-race-24h-20261201-1800/chnasa/btc-race-24h-20261201/reward.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
 
-A dip-and-grind swing bot for make.fun's 24-hour BTC race on 1-minute bars: it trades Coinbase Wrapped BTC (cbBTC) against USDC with $1,000 of paper money, one $100 slice per bar at most. It buys real dips (3-bar return below −20 bps, slices may land on consecutive bars) and builds into steady grind-ups (new 60-bar high while the 60-bar return is above +80 bps), sells one slice per bar at a defined +50 bps take-profit, −60 bps stop, or 180-bar time stop, and stops buying — and sells out — when the 60-bar return falls below −150 bps (crash brake). There is deliberately no pace-manufacturing leg: this race's guardrail is just ≥ 1 trade and max drawdown ≤ 25%, and the relaxed-trade variant that the 4h race needed was swept again here and lost money in the flat second half, so it was dropped. Full design, sweep, and checklist in BUILD.md.
+Bot BTC 24h v2 ("Limber Signal v2"): dip-and-grind swings, $125 buy slices (max 7 = $875), $100 sell slices, TP +50 bps / SL −60 bps / time stop 360 bar, brake r60 < −150 bps. TypeScript Node 22, stdlib + vendor saja, deterministik, tanpa network/jam/file/random. Rework parametrik dari v1 (buy slice $100 → $125, time stop 180 → 360 bar): dev naik +$6,18, kedua paruh naik, rolling 720-bar 25/25 positif. Full design, sweep, dan checklist di BUILD-V2.md.
 
 ## Run it
 
@@ -12,21 +12,26 @@ A dip-and-grind swing bot for make.fun's 24-hour BTC race on 1-minute bars: it t
 node main.ts
 ```
 
-## Verified results
+## Verified results (grade-local resmi, kit dev + slice kit)
 
-Measured with the kit's official harness (`node cli/makefun.mjs grade-local --kit <kit> --bot <repo> --driver process`), on the exact `main.ts` in this commit (SHA-256 `3c1a064f1e2159f2b0435d82b04a4b540a15b7887befe229a9bce4523cf123fe`):
+Measured with the kit's official harness (`node cli/makefun.mjs grade-local --kit <kit> --bot <repo> --driver process`), on the exact `main.ts` in this commit (SHA-256 `96a9805fc983538bc6a93b69c997d6913bd603cd8787ec61de09db2c7d7d9530`):
 
-| Window | Net PnL | Trades | $/trade | Max DD | PnL at 2x fees | Rejected |
-|---|---:|---:|---:|---:|---:|---:|
-| Dev, 1,440 bars, 1 Dec 18:00 UTC → 2 Dec 18:00 UTC (BTC +2.87%) | **+$23.473** | 126 | +$0.186 | 0.477% | +$18.331 (78% of base) | 0 |
-| Falling slice, 240 bars idx 1000 (BTC −1.62%) | −$0.995 | 8 | −$0.124 | 0.149% | −$1.395 | 0 |
-| Best slice, 240 bars idx 101 (BTC +2.88%) | +$7.400 | 34 | +$0.218 | 0.319% | +$5.873 | 0 |
-| Split-half 1, 720 bars (BTC +2.75%) | +$13.143 | 74 | +$0.178 | 0.477% | +$10.250 | 0 |
-| Split-half 2, 720 bars (BTC +0.11%) | +$10.331 | 52 | +$0.199 | 0.478% | +$8.080 | 0 |
+| Window | Net PnL | Trades | Max DD | PnL at 2x fees |
+|---|---:|---:|---:|---:|
+| Dev 1,440 bars | **+$29.648759** | 124 | 0.557% | +$24.021353 |
+| Falling slice idx 1000 | −$1.378602 | 9 | 0.194% | −$1.777841 |
+| Best slice idx 101 | +$6.962613 | 30 | 0.247% | +$5.356190 |
+| Split-half 1 | +$13.744375 | 59 | 0.460% | +$10.829048 |
+| Split-half 2 | +$12.069576 | 57 | 0.566% | +$9.360979 |
 
-Buy-and-hold loses −$19.405 on the falling slice (official grade-local), so the bot loses ~19× less there by sitting mostly in cash (exposure 3.4%). Dev guardrails met (126 trades ≥ 1, drawdown 0.48% ≤ 25%). Determinism: two separate `grade-local` dev runs give the identical action log (`e1672844f63809a3d2296b53a862f14c3ab0d5817e60e348a135b46338a31f77`) and identical numbers; each grade itself runs the bot twice with byte-identical logs.
+Rolling 720-bar windows (sim terkalibrasi, 25 window step 30): min +$0.17, p10 +$5.00, median +$12.38, 25/25 positif. Determinisme: 2× grade-local dev memberi action log identik `a24c630315ada0c637d97304a3f7d5f30426495325dd4d10851cc1790962e06b`.
 
-Robustness, stated plainly: across 25 rolling 720-bar windows of the dev data the bot's worst window is −$0.06 (median +$9.97, 24/25 positive) — that worst-case, not the dev total, is why these parameters were picked; see BUILD.md §4–§5. The remaining risk is the single realisation of the live 24h window, which no dev number predicts: the dev window rose +2.87% while the race window may do anything.
+## File hashes
+
+- `main.ts` SHA-256: `96a9805fc983538bc6a93b69c997d6913bd603cd8787ec61de09db2c7d7d9530`
+- `vendor/makefun-bars.ts` SHA-256: `9677370b0ab7e759c486a929afc95a11fb0fb32c7ec37053d3ebabd426aec5c8` (byte-identik SDK kit)
+
+Detail sweep + checklist: `BUILD-V2.md`.
 
 ---
 
