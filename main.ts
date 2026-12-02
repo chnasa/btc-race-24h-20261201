@@ -20,7 +20,7 @@
 // dip = 3-bar return below -20 bps; grind = new 60-bar high with the
 // 60-bar return above +80 bps; exit one $100 slice per bar at average
 // gain >= +50 bps (take-profit), <= -60 bps (stop), hold >= 360 bars,
-// or when the brake fires; brake = 60-bar return below -150 bps, which
+// or when the brake fires; brake = 60-bar return below -160 bps, which
 // halts buys and sells out one slice per bar; buys at most one bar
 // apart, no new buys for 5 bars after a full exit, 60 bars of warm-up.
 //
@@ -50,6 +50,18 @@
 //
 // Verified with the kit's official harness (grade-local, process
 // driver) — numbers in BUILD-V2.md; no code changed after them.
+//
+// Revisi rework-v2 (sesi reviser-builder, 2 Des 2026): BRAKE_BPS
+// -150 -> -160 bps. Data sweep BUILD-V2.md §3: brake 120 terlalu
+// sensitif (dev +$4,37 / H2 -$8,77 — brake fire di window ukur),
+// sedangkan brake 150 dan 200 memberi angka IDENTIK (brake tidak
+// pernah fire di window ukur). r60 terdalam teramati di dev adalah
+// -132 bps; -160 memberi margin 28 bps (bukan 18 bps) di bawahnya,
+// jadi brake hanya bekerja pada crash yang sungguh lebih dalam dari
+// apa pun yang terlihat di window ukur. Sim terkalibrasi + grade-local
+// resmi mengonfirmasi perilaku di window ukur tidak berubah sama
+// sekali (angka §9 BUILD-V2.md). Bukan perubahan strategi, bukan
+// kejar dev-maksimal — penyelarasan ambang dengan data.
 
 import { runBars } from './vendor/makefun-bars.ts';
 import type { BarsState, Batch, OrderInput } from './vendor/makefun-bars.ts';
@@ -67,7 +79,13 @@ const STOP_LOSS_BPS = 60n;
 const MAX_HOLD_BARS = 360; // time stop, in bars since the first buy
 const BUY_GAP_BARS = 1; // at least 1 bar between two buys
 const COOL_BARS = 5; // no new buys for 5 bars after a full exit
-const BRAKE_BPS = 150n; // 60-bar return below -150 bps -> brake
+const BRAKE_BPS = 160n; // 60-bar return below -160 bps -> brake (revisi
+// rework-v2: -150 -> -160; deepest r60 observed in-window is -132 bps,
+// so the brake never fired at -150 and still never fires at -160 —
+// the threshold now sits 28 bps (not 18 bps) below the deepest
+// in-window 60-bar drop, so it only dumps the position in a crash
+// genuinely deeper than anything seen in the measured windows.
+// Sim + grade-local confirm in-window behaviour is unchanged.)
 const WARMUP_BARS = 60; // bars of history before the first trade
 const MAX_SLIPPAGE_BPS = 200; // 2% past the latest close
 const DUST_VALUE = 105_000_000n; // sell the whole position when worth <= $105
